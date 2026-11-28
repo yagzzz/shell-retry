@@ -1,47 +1,49 @@
 # Shell Retry
 
-Shell Retry suggests corrections to failed terminal commands on Python 3.10 and newer. It is an independently maintained MIT-licensed fork of [The Fuck](https://github.com/nvbn/thefuck).
+Shell Retry suggests corrections to mistyped terminal commands. Use it interactively after a failed command, or give it captured error output to preview suggestions without replaying the command. It preserves the rule engine from [The Fuck](https://github.com/nvbn/thefuck) and runs on modern Python.
 
-## Install
+![Shell Retry preview showing git statsu corrected to git status](docs/screenshots/terminal.png)
+
+## Installation
+
+Use Python 3.10 or later. From a source checkout:
 
 ```sh
 python -m pip install .
 shell-retry --help
 ```
 
-Run this from a checkout. For a global command with an isolated environment, use `pipx install .`.
+For an isolated global command, install the checkout with `pipx install .`. The original `thefuck` command and Python rule namespace are available for existing setups.
 
-## Preview a correction
+## Choose a workflow
 
-Give Shell Retry a failed command and a file with its captured output. Preview mode displays up to five suggestions without replaying the original command or executing a suggestion.
+| Workflow | Command | Behavior |
+| --- | --- | --- |
+| Preview from an error log | `shell-retry --preview error.txt -- "git statsu"` | Prints up to five suggestions from captured output. |
+| Generate shell integration | `shell-retry --alias retry` | Prints the shell-specific alias definition. |
+| Use the interactive alias | `retry` | Looks up the last command and presents suggested corrections. |
 
-```sh
-shell-retry --preview error.txt -- "git statsu"
-```
-
-Keep error logs local if they contain credentials. Use a trusted rule configuration because rules are Python code.
-
-## Use from your shell
-
-For Bash or Zsh, put the following in your shell configuration:
+For Bash or Zsh, add the generated alias to your shell startup file:
 
 ```sh
 eval "$(shell-retry --alias retry)"
 ```
 
-For PowerShell, add `Invoke-Expression (shell-retry --alias retry | Out-String)` to your profile. Run `retry` after a failed command. The interactive alias uses the upstream replay-and-confirm workflow. Use preview mode for a command that should run only once.
+For PowerShell, add `Invoke-Expression (shell-retry --alias retry | Out-String)` to your profile. Restart the terminal and run `retry` after a failure. The interactive workflow can replay the original command. Choose preview mode for commands with side effects you need to run only once.
 
-## Changes from upstream
+## Rules and configuration
 
-- Install with a current wheel builder and no build-time `pkg_resources`.
-- Use supported Python APIs for executable lookup, custom rule loading and version reporting.
-- Use Colorama's modern Windows console support.
-- Inspect previously captured output without replaying the failed command.
+Rules match command text and output. Preview uses a UTF-8 file that you supply and prints suggestions to standard output. Keep error logs local if they contain credentials. Treat custom rules and settings as executable Python code from trusted sources.
 
-See upstream reports [#1457](https://github.com/nvbn/thefuck/issues/1457), [#1449](https://github.com/nvbn/thefuck/issues/1449), [#1527](https://github.com/nvbn/thefuck/issues/1527), [#1444](https://github.com/nvbn/thefuck/issues/1444) and [#1608](https://github.com/nvbn/thefuck/issues/1608).
+See the [bundled rules](docs/rules.md) for supported corrections. The modernization addresses upstream startup failures caused by removed Python modules and outdated Windows console support. [Upstream compatibility issue](https://github.com/nvbn/thefuck/issues/1608)
 
-The original `thefuck` command and rule namespace remain available. See [LICENSE.md](LICENSE.md) for the original copyright and license.
+## Development
 
-See the [bundled rule reference](docs/rules.md) for the supported corrections.
+```sh
+python -m pip install . pytest pytest-mock pytest-benchmark mock
+python -m pytest -q --ignore=tests/functional
+```
 
-Source baseline: [c7e7e1d884d3](https://github.com/nvbn/thefuck/commit/c7e7e1d884d3).
+The core rule engine is in `thefuck/`. The command entry points and preview tests live under `thefuck/entrypoints/` and `tests/entrypoints/`.
+
+Shell Retry is an MIT-licensed derivative. [License and attribution](LICENSE.md)
