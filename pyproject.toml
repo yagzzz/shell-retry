@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shell-retry"
+version = "0.1.0"
+description = "Shell command correction for modern Python, with an optional preview that avoids replaying the original command."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE.md"]
+keywords = ["cli", "shell", "command correction", "bash", "zsh", "powershell"]
+dependencies = ["psutil", "colorama>=0.4.6", "six", "decorator", "pyte"]
+
+[project.urls]
+Repository = "https://github.com/yagzzz/shell-retry"
+Upstream = "https://github.com/nvbn/thefuck"
+
+[project.scripts]
+shell-retry = "thefuck.entrypoints.main:main"
+thefuck = "thefuck.entrypoints.main:main"
+fuck = "thefuck.entrypoints.not_configured:main"
+thefuck_firstuse = "thefuck.entrypoints.not_configured:main"
+
+[tool.setuptools.packages.find]
+include = ["thefuck*"]
